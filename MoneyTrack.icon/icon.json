@@ -21,10 +21,7 @@
         {
           "blend-mode" : "normal",
           "fill" : {
-            "linear-gradient" : [
-              "display-p3:0.18376,0.34582,0.18156,1.00000",
-              "display-p3:0.56500,0.80545,0.55930,1.00000"
-            ]
+            "solid" : "extended-gray:1.00000,1.00000"
           },
           "glass" : true,
           "hidden" : false,

@@ -17,7 +17,7 @@ import Combine
 import Charts
 
 fileprivate func colorFromHex(_ hex: String) -> Color {
-    var hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted).uppercased()
+    let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted).uppercased()
     // Accept RRGGBB or RRGGBBAA
     var int: UInt64 = 0
     let scanner = Scanner(string: hex)
@@ -353,18 +353,18 @@ struct ContentView: View {
 @AppStorage("currencyCode") private var currencyCode: String = "EUR"
 @AppStorage("defaultCategoryIcon") private var defaultCategoryIcon: String = "eurosign.circle"
 @AppStorage("appFont") private var appFont: String = "System"
-@AppStorage("appAccentHex") private var appAccentHex: String = "#73C7AD"
-    @AppStorage("appGradientLight1Hex") private var appGradientLight1Hex: String = "#73C7AD"
-    @AppStorage("appGradientLight2Hex") private var appGradientLight2Hex: String = "#9ED9BF"
-    @AppStorage("appGradientLight3Hex") private var appGradientLight3Hex: String = "#61B89E"
-    @AppStorage("appGradientDark1Hex") private var appGradientDark1Hex: String = "#1A3833"
-    @AppStorage("appGradientDark2Hex") private var appGradientDark2Hex: String = "#244D42"
-    @AppStorage("appGradientDark3Hex") private var appGradientDark3Hex: String = "#142E29"
+    @AppStorage("appGradientLight1Hex") private var appGradientLight1Hex: String = "#FFFFFF"
+        @AppStorage("appGradientLight2Hex") private var appGradientLight2Hex: String = "#F2F2F2"
+        @AppStorage("appGradientLight3Hex") private var appGradientLight3Hex: String = "#E6E6E6"
+        @AppStorage("appGradientDark1Hex") private var appGradientDark1Hex: String = "#000000"
+        @AppStorage("appGradientDark2Hex") private var appGradientDark2Hex: String = "#0A0A0A"
+        @AppStorage("appGradientDark3Hex") private var appGradientDark3Hex: String = "#131313"
     @AppStorage("appGradientDirection") private var appGradientDirection: String = "topToBottom" // or bottomToTop
 @AppStorage("appFontBold") private var appFontBold: Bool = false
     @AppStorage("hasOnboarded") private var hasOnboarded: Bool = false
     @AppStorage("userDisplayName") private var userDisplayName: String = ""
-    @AppStorage("appBasePresetHex") private var appBasePresetHex: String = "#73C7AD"
+        @AppStorage("appBasePresetHex") private var appBasePresetHex: String = "#000000"
+        @AppStorage("appAccentHex") private var appAccentHex: String = "#000000"
 
     @State private var showSettings: Bool = false
     @State private var showOnboarding: Bool = false
@@ -376,6 +376,15 @@ struct ContentView: View {
     @AppStorage("userProfileIcon") private var userProfileIcon: String = "person.crop.circle"
 
     var body: some View {
+        // prepare background gradient to avoid complex inline expressions
+        let bgColors = colorScheme == .dark
+            ? [colorFromHex(appGradientDark1Hex), colorFromHex(appGradientDark2Hex), colorFromHex(appGradientDark3Hex)]
+            : [colorFromHex(appGradientLight1Hex), colorFromHex(appGradientLight2Hex), colorFromHex(appGradientLight3Hex)]
+
+        let backgroundGradient = LinearGradient(colors: bgColors,
+                                               startPoint: appGradientDirection == "bottomToTop" ? .bottomLeading : .topLeading,
+                                               endPoint: appGradientDirection == "bottomToTop" ? .topTrailing : .bottomTrailing)
+
         NavigationStack {
             OverviewView(
                 selectedMonthIndex: $selectedMonthIndex,
@@ -404,20 +413,21 @@ struct ContentView: View {
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
-                            .foregroundStyle(Color.accentColor)
+                            .tint(.accentColor)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showStatistics = true
                     } label: {
-                        Label("Statistiken", systemImage: "chart.bar.xaxis")
+                        Image( systemName: "chart.bar.xaxis")
+                            .tint(.accentColor)
                     }
                 }
 
                 ToolbarItem(placement: .bottomBar) {
                     Button { showAddCategory = true } label: {
-                        Image(systemName: "tray").foregroundStyle(Color.accentColor)
+                        Image(systemName: "tray").tint(.accentColor)
                     }
                 }
 
@@ -458,21 +468,15 @@ struct ContentView: View {
 
                 ToolbarItem(placement: .bottomBar) {
                     Button { showAddExpense = true } label: {
-                        Image(systemName: "plus").foregroundStyle(Color.accentColor)
+                        Image(systemName: "plus").tint(.accentColor)
                     }
                 }
             }
         }
         .accentColor(colorFromHex(appAccentHex))
         .background(
-            LinearGradient(
-                colors: colorScheme == .dark
-                    ? [colorFromHex(appGradientDark1Hex), colorFromHex(appGradientDark2Hex), colorFromHex(appGradientDark3Hex)]
-                    : [colorFromHex(appGradientLight1Hex), colorFromHex(appGradientLight2Hex), colorFromHex(appGradientLight3Hex)],
-                startPoint: appGradientDirection == "bottomToTop" ? .bottomLeading : .topLeading,
-                endPoint: appGradientDirection == "bottomToTop" ? .topTrailing : .bottomTrailing
-            )
-            .ignoresSafeArea()
+            backgroundGradient
+                .ignoresSafeArea()
         )
         .environment(\.font, appBaseFont(name: appFont, bold: appFontBold))
         .environmentObject(ratesStore)
@@ -490,7 +494,6 @@ struct ContentView: View {
                 defaultCategoryIcon: $defaultCategoryIcon,
                 appFont: $appFont,
                 appFontBold: $appFontBold,
-                appAccentHex: $appAccentHex,
                 appGradientLight1Hex: $appGradientLight1Hex,
                 appGradientLight2Hex: $appGradientLight2Hex,
                 appGradientLight3Hex: $appGradientLight3Hex,
@@ -498,7 +501,8 @@ struct ContentView: View {
                 appGradientDark2Hex: $appGradientDark2Hex,
                 appGradientDark3Hex: $appGradientDark3Hex,
                 appGradientDirection: $appGradientDirection,
-                appBasePresetHex: $appBasePresetHex
+                appBasePresetHex: $appBasePresetHex,
+                appAccentHex: $appAccentHex
             )
                 .presentationDetents([.medium])
         }
@@ -950,6 +954,7 @@ struct OverviewView: View {
 
     @AppStorage("appBasePresetHex") private var appBasePresetHex: String = "#73C7AD"
     @Environment(\.colorScheme) private var colorScheme
+    @AppStorage("appAccentHex") private var appAccentHex: String = "#000000"
 
     @State private var showIncomeEditor: Bool = false
     @State private var incomeAmountString: String = ""
@@ -1037,7 +1042,7 @@ struct OverviewView: View {
 
                 Spacer(minLength: 20)
 
-                let rowBg = colorScheme == .dark ? adjustColor(colorFromHex(appBasePresetHex), lightenBy: 0.12) : adjustColor(colorFromHex(appBasePresetHex), lightenBy: -0.12)
+                let accentColor = colorFromHex(appAccentHex)
 
                 List {
                     ForEach(sortedTotals(), id: \.category.id) { item in
@@ -1046,16 +1051,17 @@ struct OverviewView: View {
                                 Image(systemName: item.category.iconName ?? "eurosign.circle")
                                     .foregroundStyle(item.category.color)
                                 Text(item.category.name)
-                                    .foregroundStyle(colorScheme == .dark ? adjustColor(colorFromHex(appBasePresetHex), lightenBy: 0.12) : adjustColor(colorFromHex(appBasePresetHex), lightenBy: -0.12))
-                                    .font(.subheadline)
-                                    .foregroundStyle(.primary)
+                                    
+                                    .font(.headline)
+                                    .foregroundStyle(item.category.color)
                             }
                             
                             Spacer()
                             let display = ratesStore.convertFromEUR(item.total, to: currencyCode)
                             Text(display, format: .currency(code: currencyCode))
+                                .font(.headline)
                         }
-                        .listRowBackground(rowBg.opacity(0.12))
+                        .listRowBackground(accentColor.opacity(0))
                         .contentShape(Rectangle())
                         .onTapGesture {
                             selectedCategoryForDetail = item.category
@@ -1064,7 +1070,7 @@ struct OverviewView: View {
                             Button {
                                 editingCategory = item.category
                             } label: {
-                                Label("Bearbeiten", systemImage: "pencil")
+                                Label("", systemImage: "pencil")
                             }
                             .tint(.blue)
                         }
@@ -1073,7 +1079,7 @@ struct OverviewView: View {
                                 deleteCategory = item.category
                                 showDeleteConfirm = true
                             } label: {
-                                Label("Löschen", systemImage: "trash")
+                                Label("", systemImage: "trash")
                             }
                         }
                     }
@@ -1091,7 +1097,7 @@ struct OverviewView: View {
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
-                                Button { showIncomeEditor = false } label: { Image(systemName: "xmark").foregroundStyle(Color.accentColor) }
+                                Button { showIncomeEditor = false } label: { Image(systemName: "xmark").tint(Color.accentColor) }
                             }
                             ToolbarItem(placement: .confirmationAction) {
                                 Button {
@@ -1118,7 +1124,7 @@ struct OverviewView: View {
                                     }
                                     try? modelContext.save()
                                     showIncomeEditor = false
-                                } label: { Image(systemName: "checkmark").foregroundStyle(Color.accentColor) }
+                                } label: { Image(systemName: "checkmark").tint(Color.accentColor) }
                             }
                         }
                     }
@@ -1170,6 +1176,7 @@ struct OverviewView: View {
 
 // MARK: - Entries View
 struct EntriesView: View {
+        @AppStorage("appAccentHex") private var appAccentHex: String = "#000000"
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\ExpenseCategoryModel.name, order: .forward)]) private var categories: [ExpenseCategoryModel]
     @Query(sort: \ExpenseEntryModel.date, order: .reverse) private var entries: [ExpenseEntryModel]
@@ -1181,6 +1188,7 @@ struct EntriesView: View {
     @State private var editingCategory: ExpenseCategoryModel?
     @State private var scrollToCategoryId: UUID?
 
+    
     @AppStorage("currencyCode") private var currencyCode: String = "EUR"
     @EnvironmentObject private var ratesStore: ExchangeRatesStore
     @Environment(\.colorScheme) private var colorScheme
@@ -1199,8 +1207,8 @@ struct EntriesView: View {
                                             .fill(category.color)
                                             .frame(width: 10, height: 10)
                                         Text(category.name)
-                                            .font(.subheadline)
-                                            .foregroundStyle(colorScheme == .dark ? adjustColor(colorFromHex(appBasePresetHex), lightenBy: 0.12) : adjustColor(colorFromHex(appBasePresetHex), lightenBy: -0.12))
+                                            .font(.headline)
+                                            .foregroundStyle(.primary)
                                     }
                                     .foregroundStyle(.primary)
                                 }
@@ -1235,7 +1243,7 @@ struct EntriesView: View {
                
                 
                 let filtered = entriesForSelected()
-                let rowBg = colorScheme == .dark ? adjustColor(colorFromHex(appBasePresetHex), lightenBy: 0.12) : adjustColor(colorFromHex(appBasePresetHex), lightenBy: -0.12)
+                let accentColor = colorFromHex(appAccentHex)
                 List {
                     if filtered.isEmpty {
                         Text("Keine Einträge").foregroundStyle(.secondary)
@@ -1262,14 +1270,14 @@ struct EntriesView: View {
                     }
                 }
                 .listStyle(.plain)
-                .listRowBackground(rowBg.opacity(0.12))
+                .listRowBackground(accentColor.opacity(0.12))
 
                 HStack {
                     Spacer()
                     Button { showAddEntry = true } label: {
                         ZStack {
                             Circle().fill(Color.accentColor.opacity(0.15))
-                            Image(systemName: "plus").font(.title2.bold()).foregroundStyle(Color.accentColor)
+                            Image(systemName: "plus").font(.title2.bold()).tint(Color.accentColor)
                         }
                         .frame(width: 56, height: 56)
                     }
@@ -1459,7 +1467,7 @@ struct AddCategorySheet: View {
                                     if normalizedHex(hexFromColor(color)) == normalizedHex(hex) {
                                         Image(systemName: "checkmark")
                                             .font(.system(size: 12, weight: .bold))
-                                            .foregroundStyle(.white)
+                                            .tint(.accentColor)
                                     }
                                 }
                             }
@@ -1472,7 +1480,7 @@ struct AddCategorySheet: View {
                         Text("Vorschau").foregroundStyle(.secondary)
                         Spacer()
                         Image(systemName: iconName.isEmpty ? "eurosign.circle" : iconName)
-                            .foregroundStyle(color)
+                            .tint(color)
                     }
                 }
             }
@@ -1483,7 +1491,7 @@ struct AddCategorySheet: View {
                     Button {
                         dismiss()
                     } label: {
-                        Image(systemName: "xmark").foregroundStyle(Color.accentColor)
+                        Image(systemName: "xmark").tint(.accentColor)
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -1493,7 +1501,7 @@ struct AddCategorySheet: View {
                         onSave(trimmed, color, isPersistent, iconName.isEmpty ? "eurosign.circle" : iconName)
                         dismiss()
                     } label: {
-                        Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+                        Image(systemName: "checkmark").tint(Color.accentColor)
                     }
                 }
             }
@@ -1537,7 +1545,7 @@ struct EditCategorySheet: View {
                                     if normalizedHex(hexFromColor(color)) == normalizedHex(hex) {
                                         Image(systemName: "checkmark")
                                             .font(.system(size: 12, weight: .bold))
-                                            .foregroundStyle(.white)
+                                            .tint(.accentColor)
                                     }
                                 }
                             }
@@ -1550,7 +1558,7 @@ struct EditCategorySheet: View {
                         Text("Vorschau").foregroundStyle(.secondary)
                         Spacer()
                         Image(systemName: iconName.isEmpty ? "eurosign.circle" : iconName)
-                            .foregroundStyle(color)
+                            .tint(color)
                     }
                 }
             }
@@ -1567,7 +1575,7 @@ struct EditCategorySheet: View {
                     Button {
                         dismiss()
                     } label: {
-                        Image(systemName: "xmark").foregroundStyle(Color.accentColor)
+                        Image(systemName: "xmark").tint(.accentColor)
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -1594,7 +1602,7 @@ struct EditCategorySheet: View {
                         do { try modelContext.save() } catch { print("Save error: \(error)") }
                         dismiss()
                     } label: {
-                        Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+                        Image(systemName: "checkmark").tint(.accentColor)
                     }
                 }
             }
@@ -1655,7 +1663,7 @@ struct AddEntrySheet: View {
                     Button {
                         dismiss()
                     } label: {
-                        Image(systemName: "xmark").foregroundStyle(Color.accentColor)
+                        Image(systemName: "xmark").tint(.accentColor)
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -1820,12 +1828,12 @@ struct BottomComposeView: View {
                                     .foregroundStyle(category.color)
                                 Text(category.name)
                                     .foregroundStyle(colorScheme == .dark ? adjustColor(colorFromHex(appBasePresetHex), lightenBy: 0.12) : adjustColor(colorFromHex(appBasePresetHex), lightenBy: -0.12))
-                                    .font(.subheadline)
+                                    .font(.headline)
                             }
                             .foregroundStyle(.red)
                             Spacer()
                             let display = ratesStore.convertFromEUR(totalForCategory(category), to: currencyCode)
-                            let amountText = Text(display, format: .currency(code: currencyCode))
+                            let amountText = Text(display, format: .currency(code: currencyCode)).font(.headline)
                             amountText
                         }
                         .contentShape(Rectangle())
@@ -2183,7 +2191,6 @@ struct SettingsView: View {
     @Binding var defaultCategoryIcon: String
     @Binding var appFont: String
     @Binding var appFontBold: Bool
-    @Binding var appAccentHex: String
     @Binding var appGradientLight1Hex: String
     @Binding var appGradientLight2Hex: String
     @Binding var appGradientLight3Hex: String
@@ -2192,6 +2199,7 @@ struct SettingsView: View {
     @Binding var appGradientDark3Hex: String
     @Binding var appGradientDirection: String
     @Binding var appBasePresetHex: String
+    @Binding var appAccentHex: String
 
     @Environment(\.dismiss) private var dismiss
 
@@ -2218,62 +2226,50 @@ struct SettingsView: View {
 
                     Toggle("Schrift fett", isOn: $appFontBold)
 
-                    // Accent presets: same hues as background but stronger (darker)
-                    let accentBases: [String] = ["#73C7AD", "#7FB3FF", "#C6A5FF", "#FFB3D1", "#FFD2A6", "#FFF4A3"]
-
-                    HStack(spacing: 12) {
-                        ForEach(accentBases, id: \.self) { ap in
-                            let base = colorFromHex(ap)
-                            let strong = adjustColor(base, lightenBy: -0.18)
-                            let strongHex = hexFromColor(strong)
-                            Button {
-                                appAccentHex = strongHex
-                            } label: {
-                                ZStack {
-                                    Circle()
-                                        .fill(strong)
-                                        .frame(width: 30, height: 30)
-                                        .overlay(Circle().strokeBorder(Color.primary.opacity(0.08)))
-                                    if normalizedHex(appAccentHex) == normalizedHex(strongHex) {
-                                        Image(systemName: "checkmark")
-                                            .font(.system(size: 12, weight: .bold))
-                                            .foregroundStyle(.white)
-                                    }
-                                }
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+                    // Akzentfarbe wird automatisch vom gewählten Hintergrund-Preset abgeleitet; separate Auswahl entfernt.
                 }
 
                 Section("Hintergrund-Gradient") {
                     Text("Hintergrundfarbe auswählen").font(.headline)
 
                     // Preset base pastel rainbow (6), first is mint green (default)
-                    let presets: [String] = ["#73C7AD", "#7FB3FF", "#C6A5FF", "#FFB3D1", "#FFD2A6", "#FFF4A3"]
+                    let presets: [String] = ["#000000", "#73C7AD", "#7FB3FF", "#C6A5FF", "#FFB3D1", "#FFD2A6", "#FFF4A3"]
 
                     HStack(spacing: 12) {
                         ForEach(presets, id: \.self) { p in
                             let base = colorFromHex(p)
-                            let light1 = hexFromColor(adjustColor(base, lightenBy: 0.18))
-                            let light2 = hexFromColor(adjustColor(base, lightenBy: 0.06))
-                            let light3 = hexFromColor(adjustColor(base, lightenBy: -0.06))
-                            let dark1 = hexFromColor(adjustColor(base, lightenBy: -0.12))
-                            let dark2 = hexFromColor(adjustColor(base, lightenBy: -0.30))
-                            let dark3 = hexFromColor(adjustColor(base, lightenBy: -0.45))
-                            let accentHex = hexFromColor(adjustColor(base, lightenBy: -0.18))
+                            // stronger light/dark separations for clearer contrast
+                            let light1 = hexFromColor(adjustColor(base, lightenBy: 0.30))
+                            let light2 = hexFromColor(adjustColor(base, lightenBy: 0.12))
+                            let light3 = hexFromColor(adjustColor(base, lightenBy: -0.03))
+                            let dark1 = hexFromColor(adjustColor(base, lightenBy: -0.18))
+                            let dark2 = hexFromColor(adjustColor(base, lightenBy: -0.36))
+                            let dark3 = hexFromColor(adjustColor(base, lightenBy: -0.60))
 
                             Button {
                                 // apply base preset and derive light/dark stops
-                                appGradientLight1Hex = light1
-                                appGradientLight2Hex = light2
-                                appGradientLight3Hex = light3
-                                appGradientDark1Hex = dark1
-                                appGradientDark2Hex = dark2
-                                appGradientDark3Hex = dark3
-                                // set accent to a stronger variant of the same base
-                                appAccentHex = accentHex
-                                // remember selected base preset
+                                if p == "#000000" {
+                                    // special neutral black/white preset
+                                    appGradientLight1Hex = "#FFFFFF"
+                                    appGradientLight2Hex = "#F2F2F2"
+                                    appGradientLight3Hex = "#E6E6E6"
+                                    appGradientDark1Hex = "#000000"
+                                    appGradientDark2Hex = "#0A0A0A"
+                                    appGradientDark3Hex = "#131313"
+                                    // neutral accent: use black by default
+                                    appAccentHex = "#000000"
+                                } else {
+                                    appGradientLight1Hex = light1
+                                    appGradientLight2Hex = light2
+                                    appGradientLight3Hex = light3
+                                    appGradientDark1Hex = dark1
+                                    appGradientDark2Hex = dark2
+                                    appGradientDark3Hex = dark3
+                                    // derive and set accent from the same base for consistency
+                                    let accentHex = hexFromColor(adjustColor(base, lightenBy: -0.18))
+                                    appAccentHex = accentHex
+                                }
+                                // remember selected base preset and derived gradient stops
                                 appBasePresetHex = p
                             } label: {
                                 ZStack {
