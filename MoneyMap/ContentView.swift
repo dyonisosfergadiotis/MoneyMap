@@ -2546,3 +2546,13 @@ private struct TopCategoriesBarView: View {
     ContentView()
 }
 
+// Accent-aware styling for toolbar icons and improved text readability
+private extension View {
+    /// Styles SF Symbol-based toolbar icons to use the app's accent color
+    /// and a hierarchical rendering that looks great in light/dark mode.
+    func toolbarIconStyle() -> some View {
+        self
+            .symbolRenderingMode(.hierarchical)
+            .foregroundStyle(.tint)
+    }
+}

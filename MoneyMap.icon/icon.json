@@ -1,0 +1,136 @@
+{
+  "fill" : {
+    "solid" : "extended-srgb:0.94902,0.96078,0.98039,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "extended-srgb:0.03922,0.05882,0.04706,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "extended-srgb:0.03922,0.05882,0.04706,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:0.98599,1.00000,0.99502,0.64000"
+              }
+            }
+          ],
+          "glass" : true,
+          "image-name" : "ring-chart-1 2.png",
+          "name" : "ring-chart-1 2",
+          "position" : {
+            "scale" : 1.6,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "extended-srgb:0.90196,0.92549,0.96078,1.00000"
+              }
+            },
+            {
+              "appearance" : "light",
+              "value" : {
+                "solid" : "extended-srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:0.66198,0.66358,0.68809,1.00000"
+              }
+            }
+          ],
+          "image-name" : "Unbenannte Zeichnung-2.png",
+          "name" : "Unbenannte Zeichnung-2",
+          "position" : {
+            "scale" : 1.58,
+            "translation-in-points" : [
+              278.4,
+              135.19999999999993
+            ]
+          }
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "extended-srgb:0.12157,0.37255,0.72157,1.00000"
+              }
+            },
+            {
+              "appearance" : "light",
+              "value" : {
+                "solid" : "extended-srgb:0.11765,0.30980,0.69020,1.00000"
+              }
+            }
+          ],
+          "image-name" : "Unbenannte Zeichnung-3.png",
+          "name" : "Unbenannte Zeichnung-3",
+          "position" : {
+            "scale" : 1.59,
+            "translation-in-points" : [
+              280.4453125,
+              131.39999999999998
+            ]
+          }
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "extended-srgb:0.22745,0.55294,1.00000,1.00000"
+              }
+            },
+            {
+              "appearance" : "light",
+              "value" : {
+                "solid" : "extended-srgb:0.18431,0.49020,1.00000,1.00000"
+              }
+            }
+          ],
+          "image-name" : "Unbenannte Zeichnung.png",
+          "name" : "Unbenannte Zeichnung",
+          "position" : {
+            "scale" : 1.6,
+            "translation-in-points" : [
+              265.53125,
+              134.39999999999998
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.5
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : [
+      "iOS"
+    ]
+  }
+}

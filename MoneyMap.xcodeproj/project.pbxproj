@@ -6,17 +6,20 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXFileReference section */
-		E5B9A8062F0F236200DA74B8 /* PiUI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PiUI.app; sourceTree = BUILT_PRODUCTS_DIR; };
-/* End PBXFileReference section */
+/* Begin PBXBuildFile section */
+		E5AE93E52F14463100822894 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AE93E32F14463100822894 /* Theme.swift */; };
+		E5AE93E62F14463100822894 /* PiUIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AE93E22F14463100822894 /* PiUIApp.swift */; };
+		E5AE93E72F14463100822894 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AE93E12F14463100822894 /* ContentView.swift */; };
+		E5AE93E82F14463100822894 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E5AE93E02F14463100822894 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
 
-/* Begin PBXFileSystemSynchronizedRootGroup section */
-		E5B9A8082F0F236200DA74B8 /* PiUI */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = PiUI;
-			sourceTree = "<group>";
-		};
-/* End PBXFileSystemSynchronizedRootGroup section */
+/* Begin PBXFileReference section */
+		E5AE93E02F14463100822894 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E5AE93E12F14463100822894 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		E5AE93E22F14463100822894 /* PiUIApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiUIApp.swift; sourceTree = "<group>"; };
+		E5AE93E32F14463100822894 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		E5B9A8062F0F236200DA74B8 /* MoneyMap.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MoneyMap.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		E5B9A8032F0F236200DA74B8 /* Frameworks */ = {
@@ -29,10 +32,21 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		E5AE93E42F14463100822894 /* MoneyMap */ = {
+			isa = PBXGroup;
+			children = (
+				E5AE93E02F14463100822894 /* Assets.xcassets */,
+				E5AE93E12F14463100822894 /* ContentView.swift */,
+				E5AE93E22F14463100822894 /* PiUIApp.swift */,
+				E5AE93E32F14463100822894 /* Theme.swift */,
+			);
+			path = MoneyMap;
+			sourceTree = "<group>";
+		};
 		E5B9A7FD2F0F236200DA74B8 = {
 			isa = PBXGroup;
 			children = (
-				E5B9A8082F0F236200DA74B8 /* PiUI */,
+				E5AE93E42F14463100822894 /* MoneyMap */,
 				E5B9A8072F0F236200DA74B8 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -40,7 +54,7 @@
 		E5B9A8072F0F236200DA74B8 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				E5B9A8062F0F236200DA74B8 /* PiUI.app */,
+				E5B9A8062F0F236200DA74B8 /* MoneyMap.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,9 +62,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		E5B9A8052F0F236200DA74B8 /* PiUI */ = {
+		E5B9A8052F0F236200DA74B8 /* MoneyMap */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = E5B9A8112F0F236200DA74B8 /* Build configuration list for PBXNativeTarget "PiUI" */;
+			buildConfigurationList = E5B9A8112F0F236200DA74B8 /* Build configuration list for PBXNativeTarget "MoneyMap" */;
 			buildPhases = (
 				E5B9A8022F0F236200DA74B8 /* Sources */,
 				E5B9A8032F0F236200DA74B8 /* Frameworks */,
@@ -60,14 +74,11 @@
 			);
 			dependencies = (
 			);
-			fileSystemSynchronizedGroups = (
-				E5B9A8082F0F236200DA74B8 /* PiUI */,
-			);
-			name = PiUI;
+			name = MoneyMap;
 			packageProductDependencies = (
 			);
 			productName = PiUI;
-			productReference = E5B9A8062F0F236200DA74B8 /* PiUI.app */;
+			productReference = E5B9A8062F0F236200DA74B8 /* MoneyMap.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -99,7 +110,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				E5B9A8052F0F236200DA74B8 /* PiUI */,
+				E5B9A8052F0F236200DA74B8 /* MoneyMap */,
 			);
 		};
 /* End PBXProject section */
@@ -109,6 +120,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E5AE93E82F14463100822894 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -119,6 +131,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E5AE93E52F14463100822894 /* Theme.swift in Sources */,
+				E5AE93E62F14463100822894 /* PiUIApp.swift in Sources */,
+				E5AE93E72F14463100822894 /* ContentView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -252,21 +267,22 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 1.5;
 				DEVELOPMENT_TEAM = 8W4U9DBYVS;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MoneyMap;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIStatusBarStyle = "";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = DyonisosFergadiotis.PiUI;
+				PRODUCT_BUNDLE_IDENTIFIER = DyonisosFergadiotis.MoneyMap;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -284,21 +300,22 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 1.5;
 				DEVELOPMENT_TEAM = 8W4U9DBYVS;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MoneyMap;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIStatusBarStyle = "";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = DyonisosFergadiotis.PiUI;
+				PRODUCT_BUNDLE_IDENTIFIER = DyonisosFergadiotis.MoneyMap;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -322,7 +339,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		E5B9A8112F0F236200DA74B8 /* Build configuration list for PBXNativeTarget "PiUI" */ = {
+		E5B9A8112F0F236200DA74B8 /* Build configuration list for PBXNativeTarget "MoneyMap" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E5B9A8122F0F236200DA74B8 /* Debug */,
