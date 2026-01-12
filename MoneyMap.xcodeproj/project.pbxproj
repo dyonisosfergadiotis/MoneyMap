@@ -11,6 +11,9 @@
 		E5AE93E62F14463100822894 /* PiUIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AE93E22F14463100822894 /* PiUIApp.swift */; };
 		E5AE93E72F14463100822894 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AE93E12F14463100822894 /* ContentView.swift */; };
 		E5AE93E82F14463100822894 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E5AE93E02F14463100822894 /* Assets.xcassets */; };
+		E5AE94302F15268100822894 /* AccountSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AE942F2F15268100822894 /* AccountSheetView.swift */; };
+		E5AE94322F15276700822894 /* AccentThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AE94312F15276700822894 /* AccentThemeManager.swift */; };
+		E5AE94342F15277100822894 /* AccentThemeSwatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AE94332F15277100822894 /* AccentThemeSwatchView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -18,6 +21,9 @@
 		E5AE93E12F14463100822894 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		E5AE93E22F14463100822894 /* PiUIApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiUIApp.swift; sourceTree = "<group>"; };
 		E5AE93E32F14463100822894 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		E5AE942F2F15268100822894 /* AccountSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSheetView.swift; sourceTree = "<group>"; };
+		E5AE94312F15276700822894 /* AccentThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccentThemeManager.swift; sourceTree = "<group>"; };
+		E5AE94332F15277100822894 /* AccentThemeSwatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccentThemeSwatchView.swift; sourceTree = "<group>"; };
 		E5B9A8062F0F236200DA74B8 /* MoneyMap.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MoneyMap.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -39,6 +45,9 @@
 				E5AE93E12F14463100822894 /* ContentView.swift */,
 				E5AE93E22F14463100822894 /* PiUIApp.swift */,
 				E5AE93E32F14463100822894 /* Theme.swift */,
+				E5AE942F2F15268100822894 /* AccountSheetView.swift */,
+				E5AE94312F15276700822894 /* AccentThemeManager.swift */,
+				E5AE94332F15277100822894 /* AccentThemeSwatchView.swift */,
 			);
 			path = MoneyMap;
 			sourceTree = "<group>";
@@ -96,7 +105,7 @@
 					};
 				};
 			};
-			buildConfigurationList = E5B9A8012F0F236200DA74B8 /* Build configuration list for PBXProject "PiUI" */;
+			buildConfigurationList = E5B9A8012F0F236200DA74B8 /* Build configuration list for PBXProject "MoneyMap" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -131,8 +140,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E5AE94322F15276700822894 /* AccentThemeManager.swift in Sources */,
 				E5AE93E52F14463100822894 /* Theme.swift in Sources */,
 				E5AE93E62F14463100822894 /* PiUIApp.swift in Sources */,
+				E5AE94302F15268100822894 /* AccountSheetView.swift in Sources */,
+				E5AE94342F15277100822894 /* AccentThemeSwatchView.swift in Sources */,
 				E5AE93E72F14463100822894 /* ContentView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -330,7 +342,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		E5B9A8012F0F236200DA74B8 /* Build configuration list for PBXProject "PiUI" */ = {
+		E5B9A8012F0F236200DA74B8 /* Build configuration list for PBXProject "MoneyMap" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E5B9A80F2F0F236200DA74B8 /* Debug */,

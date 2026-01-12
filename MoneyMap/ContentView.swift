@@ -60,7 +60,7 @@ fileprivate func hexFromColor(_ color: Color) -> String {
     #endif
 }
 
-fileprivate func adjustColor(_ color: Color, lightenBy: CGFloat) -> Color {
+public func adjustColor(_ color: Color, lightenBy: CGFloat) -> Color {
     // lightenBy > 0 -> move towards white, < 0 -> move towards black
     #if canImport(UIKit)
     let ui = UIColor(color)
@@ -100,12 +100,20 @@ fileprivate func appBackgroundGradient(baseHex: String, direction: String) -> Li
     return LinearGradient(colors: [light, dark], startPoint: start, endPoint: end)
 }
 
-fileprivate func appBaseFont(name: String, bold: Bool) -> Font {
-    if name == "System" {
-        return .system(size: 17, weight: bold ? .bold : .regular)
-    }
-    return .custom(name, size: 17).weight(bold ? .bold : .regular)
-}
+// MARK: - Date/Locale Helpers (cached)
+fileprivate let deLocale = Locale(identifier: "de_DE")
+fileprivate let deMonthSymbols: [String] = {
+    let df = DateFormatter()
+    df.locale = deLocale
+    return df.monthSymbols
+}()
+fileprivate let deShortMonthSymbols: [String] = {
+    let df = DateFormatter()
+    df.locale = deLocale
+    return df.shortMonthSymbols
+}()
+fileprivate func monthName(index: Int) -> String { deMonthSymbols[index] }
+fileprivate func shortMonthName(index: Int) -> String { deShortMonthSymbols[index] }
 
 // MARK: - Exchange Rates
 @MainActor
@@ -350,41 +358,70 @@ struct ContentView: View {
     @State private var showAddCategory: Bool = false
     @State private var showAddExpense: Bool = false
 
-@AppStorage("currencyCode") private var currencyCode: String = "EUR"
-@AppStorage("defaultCategoryIcon") private var defaultCategoryIcon: String = "eurosign.circle"
-@AppStorage("appFont") private var appFont: String = "System"
+    @AppStorage("currencyCode") private var currencyCode: String = "EUR"
+    @AppStorage("defaultCategoryIcon") private var defaultCategoryIcon: String = "eurosign.circle"
     @AppStorage("appGradientLight1Hex") private var appGradientLight1Hex: String = "#FFFFFF"
-        @AppStorage("appGradientLight2Hex") private var appGradientLight2Hex: String = "#F2F2F2"
-        @AppStorage("appGradientLight3Hex") private var appGradientLight3Hex: String = "#E6E6E6"
-        @AppStorage("appGradientDark1Hex") private var appGradientDark1Hex: String = "#000000"
-        @AppStorage("appGradientDark2Hex") private var appGradientDark2Hex: String = "#0A0A0A"
-        @AppStorage("appGradientDark3Hex") private var appGradientDark3Hex: String = "#131313"
+    @AppStorage("appGradientLight2Hex") private var appGradientLight2Hex: String = "#F2F2F2"
+    @AppStorage("appGradientLight3Hex") private var appGradientLight3Hex: String = "#E6E6E6"
+    @AppStorage("appGradientDark1Hex") private var appGradientDark1Hex: String = "#000000"
+    @AppStorage("appGradientDark2Hex") private var appGradientDark2Hex: String = "#0A0A0A"
+    @AppStorage("appGradientDark3Hex") private var appGradientDark3Hex: String = "#131313"
     @AppStorage("appGradientDirection") private var appGradientDirection: String = "topToBottom" // or bottomToTop
-@AppStorage("appFontBold") private var appFontBold: Bool = false
     @AppStorage("hasOnboarded") private var hasOnboarded: Bool = false
     @AppStorage("userDisplayName") private var userDisplayName: String = ""
-        @AppStorage("appBasePresetHex") private var appBasePresetHex: String = "#000000"
-        @AppStorage("appAccentHex") private var appAccentHex: String = "#000000"
+    @AppStorage("appBasePresetHex") private var appBasePresetHex: String = "#000000"
+    @AppStorage("appAccentHex") private var appAccentHex: String = "#000000"
 
     @State private var showSettings: Bool = false
     @State private var showOnboarding: Bool = false
     @State private var showProfile: Bool = false
     @State private var showInfo: Bool = false
     @StateObject private var ratesStore = ExchangeRatesStore.shared
-    
+
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("userProfileIcon") private var userProfileIcon: String = "person.crop.circle"
 
+    // New computed properties for background gradient colors, gradient, and effective tint
+    private var backgroundGradientColors: [Color] {
+        let isDark = colorScheme == .dark
+        if isDark {
+            return [
+                colorFromHex(appGradientDark1Hex),
+                colorFromHex(appGradientDark2Hex),
+                colorFromHex(appGradientDark3Hex)
+            ]
+        } else {
+            return [
+                colorFromHex(appGradientLight1Hex),
+                colorFromHex(appGradientLight2Hex),
+                colorFromHex(appGradientLight3Hex)
+            ]
+        }
+    }
+
+    private var backgroundGradient: LinearGradient {
+        LinearGradient(
+            colors: backgroundGradientColors,
+            startPoint: appGradientDirection == "bottomToTop" ? .bottomLeading : .topLeading,
+            endPoint: appGradientDirection == "bottomToTop" ? .topTrailing : .bottomTrailing
+        )
+    }
+
+    private var effectiveTint: Color {
+        // Compute once to help the compiler and avoid duplicate work
+        let normalized = normalizedHex(appAccentHex)
+        // Treat both 3- and 6-digit whites as white; compare against 6-digit only
+        let isWhite6 = (normalized == "FFFFFF")
+        let isWhite3 = (normalized == "FFF")
+        if isWhite6 || isWhite3 {
+            return .gray
+        } else {
+            let c = colorFromHex(appAccentHex)
+            return c
+        }
+    }
+
     var body: some View {
-        // prepare background gradient to avoid complex inline expressions
-        let bgColors = colorScheme == .dark
-            ? [colorFromHex(appGradientDark1Hex), colorFromHex(appGradientDark2Hex), colorFromHex(appGradientDark3Hex)]
-            : [colorFromHex(appGradientLight1Hex), colorFromHex(appGradientLight2Hex), colorFromHex(appGradientLight3Hex)]
-
-        let backgroundGradient = LinearGradient(colors: bgColors,
-                                               startPoint: appGradientDirection == "bottomToTop" ? .bottomLeading : .topLeading,
-                                               endPoint: appGradientDirection == "bottomToTop" ? .topTrailing : .bottomTrailing)
-
         NavigationStack {
             OverviewView(
                 selectedMonthIndex: $selectedMonthIndex,
@@ -392,93 +429,14 @@ struct ContentView: View {
                 sort: $categorySort
             )
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Menu {
-                        Button {
-                            showProfile = true
-                        } label: {
-                            Label(userDisplayName.isEmpty ? "Profil" : userDisplayName, systemImage: userProfileIcon)
-                        }
-
-                        Button {
-                            showSettings = true
-                        } label: {
-                            Label("Einstellungen", systemImage: "gearshape")
-                        }
-
-                        Button {
-                            showInfo = true
-                        } label: {
-                            Label("Info", systemImage: "info.circle")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .tint(.accentColor)
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showStatistics = true
-                    } label: {
-                        Image( systemName: "chart.bar.xaxis")
-                            .tint(.accentColor)
-                    }
-                }
-
-                ToolbarItem(placement: .bottomBar) {
-                    Button { showAddCategory = true } label: {
-                        Image(systemName: "tray").tint(.accentColor)
-                    }
-                }
-
-                ToolbarSpacer(placement: .bottomBar)
-
-                ToolbarItem(placement: .bottomBar) {
-                    Menu {
-                        let range = yearRange()
-                        if range.count == 1, let year = range.first {
-                            ForEach(0..<(DateFormatter().monthSymbols?.count ?? 12), id: \.self) { idx in
-                                let name = DateFormatter().monthSymbols?[idx] ?? ""
-                                Button(name) {
-                                    selectedYear = year
-                                    selectedMonthIndex = idx
-                                }
-                            }
-                        } else {
-                            ForEach(range, id: \.self) { year in
-                                Menu(String(year)) {
-                                    ForEach(0..<(DateFormatter().monthSymbols?.count ?? 12), id: \.self) { idx in
-                                        let name = DateFormatter().monthSymbols?[idx] ?? ""
-                                        Button(name) {
-                                            selectedYear = year
-                                            selectedMonthIndex = idx
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } label: {
-                        Text(monthYearLabel())
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-
-                ToolbarSpacer(placement: .bottomBar)
-
-                ToolbarItem(placement: .bottomBar) {
-                    Button { showAddExpense = true } label: {
-                        Image(systemName: "plus").tint(.accentColor)
-                    }
-                }
+                contentViewToolbar
             }
         }
-        .accentColor(colorFromHex(appAccentHex))
+        .tint(effectiveTint)
         .background(
             backgroundGradient
                 .ignoresSafeArea()
         )
-        .environment(\.font, appBaseFont(name: appFont, bold: appFontBold))
         .environmentObject(ratesStore)
         .onAppear {
             seedPreviewDataIfNeeded()
@@ -492,8 +450,6 @@ struct ContentView: View {
             SettingsView(
                 currencyCode: $currencyCode,
                 defaultCategoryIcon: $defaultCategoryIcon,
-                appFont: $appFont,
-                appFontBold: $appFontBold,
                 appGradientLight1Hex: $appGradientLight1Hex,
                 appGradientLight2Hex: $appGradientLight2Hex,
                 appGradientLight3Hex: $appGradientLight3Hex,
@@ -541,6 +497,90 @@ struct ContentView: View {
                 .presentationDetents([.large])
         }
     }
+    
+    @ToolbarContentBuilder
+    private var contentViewToolbar : some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Menu {
+                Button {
+                    showProfile = true
+                } label: {
+                    Label(userDisplayName.isEmpty ? "Profil" : userDisplayName, systemImage: userProfileIcon)
+                }
+
+                Button {
+                    showSettings = true
+                } label: {
+                    Label("Einstellungen", systemImage: "gearshape")
+                }
+
+                Button {
+                    showInfo = true
+                } label: {
+                    Label("Info", systemImage: "info.circle")
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .tint(.accentColor)
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                showStatistics = true
+            } label: {
+                Image( systemName: "chart.bar.xaxis")
+                    .tint(.accentColor)
+            }
+        }
+
+        ToolbarItem(placement: .bottomBar) {
+            Button { showAddCategory = true } label: {
+                Image(systemName: "tray").tint(.accentColor)
+            }
+        }
+
+        ToolbarSpacer(placement: .bottomBar)
+
+        ToolbarItem(placement: .bottomBar) {
+            Menu {
+                let months = deMonthSymbols
+                let range = yearRange()
+                if range.count == 1, let year = range.first {
+                    ForEach(0..<months.count, id: \.self) { idx in
+                        let name = months[idx]
+                        Button(name) {
+                            selectedYear = year
+                            selectedMonthIndex = idx
+                        }
+                    }
+                } else {
+                    ForEach(range, id: \.self) { year in
+                        Menu(String(year)) {
+                            ForEach(0..<months.count, id: \.self) { idx in
+                                let name = months[idx]
+                                Button(name) {
+                                    selectedYear = year
+                                    selectedMonthIndex = idx
+                                }
+                            }
+                        }
+                    }
+                }
+            } label: {
+                Text(monthYearLabel())
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+
+        ToolbarSpacer(placement: .bottomBar)
+
+        ToolbarItem(placement: .bottomBar) {
+            Button { showAddExpense = true } label: {
+                Image(systemName: "plus").tint(.accentColor)
+            }
+        }
+    }
 
     // Only called in preview via .onAppear
     private func seedPreviewDataIfNeeded() {
@@ -575,173 +615,208 @@ struct ContentView: View {
         try? modelContext.save()
         UserDefaults.standard.set(true, forKey: "previewSeeded")
     }
-// MARK: - Onboarding
-struct OnboardingView: View {
-    @Binding var userDisplayName: String
-    @Binding var hasOnboarded: Bool
     
-    @AppStorage("appGradientLight1Hex") private var appGradientLight1Hex: String = "#73C7AD"
-    @AppStorage("appGradientLight2Hex") private var appGradientLight2Hex: String = "#9ED9BF"
-    @AppStorage("appGradientLight3Hex") private var appGradientLight3Hex: String = "#61B89E"
-    @AppStorage("appGradientDark1Hex") private var appGradientDark1Hex: String = "#1A3833"
-    @AppStorage("appGradientDark2Hex") private var appGradientDark2Hex: String = "#244D42"
-    @AppStorage("appGradientDark3Hex") private var appGradientDark3Hex: String = "#142E29"
+    // MARK: - Onboarding
+    struct OnboardingView: View {
+        @Binding var userDisplayName: String
+        @Binding var hasOnboarded: Bool
+        
+        @AppStorage("appGradientLight1Hex") private var appGradientLight1Hex: String = "#73C7AD"
+        @AppStorage("appGradientLight2Hex") private var appGradientLight2Hex: String = "#9ED9BF"
+        @AppStorage("appGradientLight3Hex") private var appGradientLight3Hex: String = "#61B89E"
+        @AppStorage("appGradientDark1Hex") private var appGradientDark1Hex: String = "#1A3833"
+        @AppStorage("appGradientDark2Hex") private var appGradientDark2Hex: String = "#244D42"
+        @AppStorage("appGradientDark3Hex") private var appGradientDark3Hex: String = "#142E29"
 
-    @State private var step: Int = 0
-    @Environment(\.colorScheme) private var colorScheme
-    @FocusState private var nameFocused: Bool
+        @State private var step: Int = 0
+        @Environment(\.colorScheme) private var colorScheme
+        @FocusState private var nameFocused: Bool
 
-    private let features: [(icon: String, title: String, subtitle: String)] = [
-        ("chart.pie", "Monats-Überblick", "Sieh sofort, wo dein Geld hingeht."),
-        ("plus.circle", "Einträge schnell hinzufügen", "Ausgabe, Datum und Wiederholung in Sekunden."),
-        ("tag", "Kategorien mit Icons", "Eigene Farben, Icons und persistent schaltbar."),
-        ("chart.bar.xaxis", "Statistiken", "Trends und Top-Kategorien pro Monat.")
-    ]
+        private let features: [(icon: String, title: String, subtitle: String)] = [
+            ("chart.pie", "Monats-Überblick", "Sieh sofort, wo dein Geld hingeht."),
+            ("plus.circle", "Einträge schnell hinzufügen", "Ausgabe, Datum und Wiederholung in Sekunden."),
+            ("tag", "Kategorien mit Icons", "Eigene Farben, Icons und persistent schaltbar."),
+            ("chart.bar.xaxis", "Statistiken", "Trends und Top-Kategorien pro Monat.")
+        ]
 
-    var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: colorScheme == .dark
-                    ? [colorFromHex(appGradientDark1Hex), colorFromHex(appGradientDark2Hex), colorFromHex(appGradientDark3Hex)]
-                    : [colorFromHex(appGradientLight1Hex), colorFromHex(appGradientLight2Hex), colorFromHex(appGradientLight3Hex)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+        var body: some View {
+            ZStack {
+                LinearGradient(
+                    colors: colorScheme == .dark
+                        ? [colorFromHex(appGradientDark1Hex), colorFromHex(appGradientDark2Hex), colorFromHex(appGradientDark3Hex)]
+                        : [colorFromHex(appGradientLight1Hex), colorFromHex(appGradientLight2Hex), colorFromHex(appGradientLight3Hex)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
 
-            ScrollView {
-                VStack(spacing: 18) {
-                    Spacer(minLength: 10)
+                ScrollView {
+                    VStack(spacing: 18) {
+                        Spacer(minLength: 10)
 
-                    VStack(spacing: 10) {
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 34, weight: .semibold))
-                            .symbolRenderingMode(.hierarchical)
-                            .foregroundStyle(Color.accentColor)
+                        VStack(spacing: 10) {
+                            Image(systemName: "sparkles")
+                                .font(.system(size: 34, weight: .semibold))
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(Color.accentColor)
 
-                        Text(step == 0 ? "Willkommen" : "Alles klar")
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
+                            Text(step == 0 ? "Willkommen" : "Alles klar")
+                                .font(.system(size: 28, weight: .bold, design: .rounded))
 
-                        if step == 0 {
-                            Text("Sag mir kurz deinen Namen, dann legen wir los.")
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 8)
+                            if step == 0 {
+                                Text("Sag mir kurz deinen Namen, dann legen wir los.")
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.horizontal, 8)
+                            } else {
+                                Text(verbatim: "hi " + (userDisplayName.isEmpty ? "du" : userDisplayName))
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.horizontal, 8)
+                            }
+                        }
+                        .padding(.top, 6)
+
+                        Group {
+                            if step == 0 {
+                                VStack(spacing: 12) {
+                                    HStack(spacing: 10) {
+                                        Image(systemName: "person.crop.circle")
+                                            .font(.title3)
+                                            .foregroundStyle(.secondary)
+
+                                        TextField("Dein Name", text: $userDisplayName)
+                                            .textInputAutocapitalization(.words)
+                                            .autocorrectionDisabled()
+                                            .focused($nameFocused)
+                                            .onAppear { nameFocused = true }
+                                    }
+                                    .padding(12)
+                                    .background(.thinMaterial)
+                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                                    Button {
+                                        let trimmed = userDisplayName.trimmingCharacters(in: .whitespacesAndNewlines)
+                                        userDisplayName = trimmed
+                                        if !trimmed.isEmpty {
+                                            withAnimation(.easeInOut) { step = 1 }
+                                        }
+                                    } label: {
+                                            HStack(spacing: 8) {
+                                            Text("weiter")
+                                            Image(systemName: "arrow.right").foregroundStyle(Color.accentColor)
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .disabled(userDisplayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                                }
+                            } else {
+                                VStack(alignment: .leading, spacing: 14) {
+                                    Text("Das kannst du hier machen")
+                                        .font(.headline)
+
+                                    VStack(spacing: 10) {
+                                        ForEach(0..<features.count, id: \.self) { i in
+                                            let f = features[i]
+                                            HStack(alignment: .top, spacing: 12) {
+                                                ZStack {
+                                                    Circle().fill(Color.accentColor.opacity(0.18))
+                                                    Image(systemName: f.icon)
+                                                        .font(.system(size: 16, weight: .semibold))
+                                                        .foregroundStyle(Color.accentColor)
+                                                }
+                                                .frame(width: 34, height: 34)
+
+                                                VStack(alignment: .leading, spacing: 3) {
+                                                    Text(f.title)
+                                                        .font(.system(size: 16, weight: .semibold))
+                                                    Text(f.subtitle)
+                                                        .font(.subheadline)
+                                                        .foregroundStyle(.secondary)
+                                                }
+
+                                                Spacer(minLength: 0)
+                                            }
+                                            .padding(12)
+                                            .background(.thinMaterial)
+                                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 16)
+
+                        if step != 0 {
+                            Spacer(minLength: 90)
                         } else {
-                            Text(verbatim: "hi " + (userDisplayName.isEmpty ? "du" : userDisplayName))
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 8)
+                            Spacer(minLength: 24)
                         }
                     }
-                    .padding(.top, 6)
-
-                    Group {
-                        if step == 0 {
-                            VStack(spacing: 12) {
-                                HStack(spacing: 10) {
-                                    Image(systemName: "person.crop.circle")
-                                        .font(.title3)
-                                        .foregroundStyle(.secondary)
-
-                                    TextField("Dein Name", text: $userDisplayName)
-                                        .textInputAutocapitalization(.words)
-                                        .autocorrectionDisabled()
-                                        .focused($nameFocused)
-                                        .onAppear { nameFocused = true }
-                                }
-                                .padding(12)
-                                .background(.thinMaterial)
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-                                Button {
-                                    let trimmed = userDisplayName.trimmingCharacters(in: .whitespacesAndNewlines)
-                                    userDisplayName = trimmed
-                                    if !trimmed.isEmpty {
-                                        withAnimation(.easeInOut) { step = 1 }
-                                    }
-                                } label: {
-                                        HStack(spacing: 8) {
-                                        Text("weiter")
-                                        Image(systemName: "arrow.right").foregroundStyle(Color.accentColor)
-                                    }
-                                    .frame(maxWidth: .infinity)
-                                }
-                                .buttonStyle(.borderedProminent)
-                                .disabled(userDisplayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                            }
-                        } else {
-                            VStack(alignment: .leading, spacing: 14) {
-                                Text("Das kannst du hier machen")
-                                    .font(.headline)
-
-                                VStack(spacing: 10) {
-                                    ForEach(0..<features.count, id: \.self) { i in
-                                        let f = features[i]
-                                        HStack(alignment: .top, spacing: 12) {
-                                            ZStack {
-                                                Circle().fill(Color.accentColor.opacity(0.18))
-                                                Image(systemName: f.icon)
-                                                    .font(.system(size: 16, weight: .semibold))
-                                                    .foregroundStyle(Color.accentColor)
-                                            }
-                                            .frame(width: 34, height: 34)
-
-                                            VStack(alignment: .leading, spacing: 3) {
-                                                Text(f.title)
-                                                    .font(.system(size: 16, weight: .semibold))
-                                                Text(f.subtitle)
-                                                    .font(.subheadline)
-                                                    .foregroundStyle(.secondary)
-                                            }
-
-                                            Spacer(minLength: 0)
-                                        }
-                                        .padding(12)
-                                        .background(.thinMaterial)
-                                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                    }
-                                }
-                            }
+                    .padding(.vertical, 24)
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                if step != 0 {
+                    VStack(spacing: 10) {
+                        Button {
+                            hasOnboarded = true
+                        } label: {
+                            Text("los gehts")
+                                .frame(maxWidth: .infinity)
                         }
+                        .buttonStyle(.borderedProminent)
+
+                        Button {
+                            withAnimation(.easeInOut) { step = 0 }
+                        } label: {
+                            Text("name ändern")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
                     }
                     .padding(.horizontal, 16)
-
-                    if step != 0 {
-                        Spacer(minLength: 90)
-                    } else {
-                        Spacer(minLength: 24)
-                    }
+                    .padding(.top, 10)
+                    .padding(.bottom, 8)
+                    .background(.thinMaterial)
                 }
-                .padding(.vertical, 24)
-            }
-        }
-        .safeAreaInset(edge: .bottom) {
-            if step != 0 {
-                VStack(spacing: 10) {
-                    Button {
-                        hasOnboarded = true
-                    } label: {
-                        Text("los gehts")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-
-                    Button {
-                        withAnimation(.easeInOut) { step = 0 }
-                    } label: {
-                        Text("name ändern")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 10)
-                .padding(.bottom, 8)
-                .background(.thinMaterial)
             }
         }
     }
+    
+    private func earliestRelevantDate() -> Date {
+        var dates: [Date] = []
+        dates.append(contentsOf: categories.compactMap { $0.createdAt })
+        dates.append(contentsOf: entries.map { $0.date })
+        dates.append(contentsOf: incomes.map { $0.date })
+        return dates.min() ?? Date()
+    }
+
+    private func yearRange() -> [Int] {
+        let cal = Calendar.current
+        let startYear = cal.component(.year, from: earliestRelevantDate())
+        let currentYear = cal.component(.year, from: Date())
+        if startYear <= currentYear {
+            return Array(startYear...currentYear)
+        } else {
+            return [currentYear]
+        }
+    }
+
+    private func monthYearLabel() -> String {
+        return "\(monthName(index: selectedMonthIndex).capitalized) \(selectedYear)"
+    }
+
+    private func incrementMonth(_ delta: Int) {
+        var month = selectedMonthIndex + delta
+        var year = selectedYear
+        if month < 0 { month = 11; year -= 1 }
+        if month > 11 { month = 0; year += 1 }
+        selectedMonthIndex = month
+        selectedYear = year
+    }
+    // (seedIfNeeded removed)
 }
 
 // MARK: - Profile Sheet
@@ -893,50 +968,9 @@ struct InfoSheet: View {
             }
         }
     }
+
+
 }
-
-    private func earliestRelevantDate() -> Date {
-        var dates: [Date] = []
-        dates.append(contentsOf: categories.compactMap { $0.createdAt })
-        dates.append(contentsOf: entries.map { $0.date })
-        dates.append(contentsOf: incomes.map { $0.date })
-        return dates.min() ?? Date()
-    }
-
-    private func yearRange() -> [Int] {
-        let cal = Calendar.current
-        let startYear = cal.component(.year, from: earliestRelevantDate())
-        let currentYear = cal.component(.year, from: Date())
-        if startYear <= currentYear {
-            return Array(startYear...currentYear)
-        } else {
-            return [currentYear]
-        }
-    }
-
-    private func monthYearLabel() -> String {
-        var comps = DateComponents()
-        comps.year = selectedYear
-        comps.month = selectedMonthIndex + 1
-        comps.day = 1
-        let date = Calendar.current.date(from: comps) ?? Date()
-        let df = DateFormatter()
-        df.locale = Locale(identifier: "de_DE")
-        df.dateFormat = "LLLL yyyy"
-        return df.string(from: date).capitalized
-    }
-
-    private func incrementMonth(_ delta: Int) {
-        var month = selectedMonthIndex + delta
-        var year = selectedYear
-        if month < 0 { month = 11; year -= 1 }
-        if month > 11 { month = 0; year += 1 }
-        selectedMonthIndex = month
-        selectedYear = year
-    }
-    // (seedIfNeeded removed)
-}
-
 // MARK: - Overview View
 struct OverviewView: View {
     @Environment(\.modelContext) private var modelContext
@@ -972,7 +1006,7 @@ struct OverviewView: View {
     @AppStorage("appGradientDirection") private var appGradientDirection: String = "topToBottom"
     
 
-    private var monthSymbols: [String] { DateFormatter().monthSymbols }
+    private var monthSymbols: [String] { deMonthSymbols }
 
     private func isSameMonthYear(_ date: Date) -> Bool {
         let cal = Calendar.current
@@ -1053,7 +1087,7 @@ struct OverviewView: View {
                                 Text(item.category.name)
                                     
                                     .font(.headline)
-                                    .foregroundStyle(item.category.color)
+                                    .foregroundStyle(.primary)
                             }
                             
                             Spacer()
@@ -1080,7 +1114,7 @@ struct OverviewView: View {
                                 showDeleteConfirm = true
                             } label: {
                                 Label("", systemImage: "trash")
-                            }
+                            }.tint(.red)
                         }
                     }
                 }
@@ -1088,7 +1122,7 @@ struct OverviewView: View {
                 .sheet(isPresented: $showIncomeEditor) {
                     NavigationStack {
                         Form {
-                            Section("Einkommen für \(DateFormatter().monthSymbols?[selectedMonthIndex] ?? "") \(selectedYear)") {
+                            Section("Einkommen für \(monthName(index: selectedMonthIndex)) \(selectedYear)") {
                                 TextField("Einkommen", text: $incomeAmountString)
                                     .keyboardType(.numbersAndPunctuation)
                             }
@@ -1260,7 +1294,8 @@ struct EntriesView: View {
                                 amt
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) { delete(entry) } label: { Label("", systemImage: "trash") }
+                                Button(role: .destructive) { delete(entry) } label: { Label("", systemImage: "trash").tint(.red)
+                                }
                             }
                             .swipeActions(edge: .leading, allowsFullSwipe: false) {
                                 Button { editingEntry = entry } label: { Label("", systemImage: "pencil") }
@@ -1402,7 +1437,8 @@ struct SegmentedRing: View {
         }()
 
         return ZStack {
-            ForEach(Array(slices.enumerated()), id: \.offset) { _, slice in
+            ForEach(Array(slices.enumerated()), id: \.offset) { item in
+                let slice = item.element
                 RingSlice(start: slice.start, end: slice.end, color: slice.color, lineWidth: lineWidth)
             }
         }
@@ -1433,54 +1469,80 @@ struct AddCategorySheet: View {
     @State private var color: Color = .blue
     @State private var isPersistent: Bool = true
     @State private var iconName: String = "eurosign.circle"
+    @State private var iconCategoryIndex: Int = 0
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Kategorie") {
-                    TextField("Name", text: $name)
-                    // Color presets grid (2x5) for categories
+                Section("") {
+                    TextField("Name", text: $name) 
+                    Toggle("Persistent", isOn: $isPersistent)
+                    // Farb-Presets in einer horizontalen Reihe
                     let categoryPresets: [String] = [
-                        "#FF9AA2", // rot (pastell)
-                        "#FFB482", // orange
-                        "#FFE29A", // gelb
-                        "#C9F7A6", // hellgrün
-                        "#73C7AD", // grün
-                        "#88E0D0", // türkis
-                        "#A8D1FF", // blau
-                        "#D7B2FF", // violett
-                        "#D8C2A6", // braun (pastell)
-                        "#FFFFFF"  // weiß
+                        "#FF9AA2", "#FFB482", "#FFE29A", "#C9F7A6", "#73C7AD",
+                        "#88E0D0", "#A8D1FF", "#D7B2FF", "#D8C2A6", "#FFFFFF"
                     ]
-
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
-                        ForEach(categoryPresets, id: \.self) { hex in
-                            let c = colorFromHex(hex)
-                            Button {
-                                color = c
-                            } label: {
-                                ZStack {
-                                    Circle()
-                                        .fill(c)
-                                        .frame(height: 36)
-                                        .overlay(Circle().stroke(Color.primary.opacity(0.06)))
-                                    if normalizedHex(hexFromColor(color)) == normalizedHex(hex) {
-                                        Image(systemName: "checkmark")
-                                            .font(.system(size: 12, weight: .bold))
-                                            .tint(.accentColor)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 4) {
+                            ForEach(categoryPresets, id: \.self) { hex in
+                                let c = colorFromHex(hex)
+                                Button {
+                                    color = c
+                                } label: {
+                                    ZStack {
+                                        Circle()
+                                            .fill(c)
+                                            .frame(width: 36, height: 36)
+                                            .overlay(Circle().stroke(Color.primary.opacity(0.06)))
+                                        if normalizedHex(hexFromColor(color)) == normalizedHex(hex) {
+                                            Image(systemName: "checkmark")
+                                                .font(.system(size: 12, weight: .bold))
+                                                .foregroundStyle(.white)
+                                        }
                                     }
                                 }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    
+
+                    // Icon-Kategorien und Auswahl
+                    let iconCategories: [(title: String, icons: [String])] = [
+                        ("Essen", ["fork.knife", "cart", "takeoutbag.and.cup.and.straw", "cup.and.saucer", "wineglass", "birthday.cake", "leaf", "carrot", "fish", "basket", "bag", "takeoutbag", "cup.and.saucer.fill", "fork.knife.circle", "takeoutbag.and.cup.and.straw.fill"]),
+                        ("Transport", ["car", "car.fill", "tram", "bicycle", "bus", "ferry", "airplane", "fuelpump", "scooter", "sailboat", "parkingsign", "bolt.car", "steeringwheel", "car.2", "car.rear"]),
+                        ("Shopping", ["bag", "bag.fill", "cart", "cart.fill", "creditcard", "banknote", "gift", "tag", "tag.fill", "shippingbox", "barcode", "scissors", "basket", "tshirt", "purchased.circle"]),
+                        ("Wohnen", ["house", "house.fill", "lightbulb", "wrench.and.screwdriver", "bed.double", "sofa", "sink", "washer", "flame", "bolt", "water.waves", "paintbrush", "hammer", "lock", "leaf.arrow.triangle.circlepath"]),
+                        ("Freizeit", ["gamecontroller", "film", "ticket", "music.note", "guitars", "books.vertical", "theatermasks", "soccerball", "tennis.racket", "camera", "photo", "headphones", "puzzlepiece", "dice", "balloon"]),
+                        ("Gesundheit", ["cross.case", "stethoscope", "pills", "bandage", "heart", "heart.text.square", "figure.walk", "figure.run", "bolt.heart", "lungs", "bed.double.circle", "brain.head.profile", "medal", "drop", "eye"])
+                    ]
+
+                    Picker("Kategorie", selection: $iconCategoryIndex) {
+                        ForEach(iconCategories.indices, id: \.self) { idx in
+                            Text(iconCategories[idx].title).tag(idx)
                         }
                     }
-                    Toggle("Persistent", isOn: $isPersistent)
-                    TextField("Icon (SF Symbol)", text: $iconName)
-                    HStack(spacing: 8) {
-                        Text("Vorschau").foregroundStyle(.secondary)
-                        Spacer()
-                        Image(systemName: iconName.isEmpty ? "eurosign.circle" : iconName)
-                            .tint(color)
+                    .pickerStyle(.segmented)
+
+                    // Iconauswahl (scrollbar wie Farben)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(iconCategories[iconCategoryIndex].icons, id: \.self) { sym in
+                                Button { iconName = sym } label: {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .fill(Color.secondary.opacity(0.12))
+                                            .frame(width: 44, height: 44)
+                                        Image(systemName: sym)
+                                            .font(.system(size: 18, weight: .semibold))
+                                            .foregroundStyle(iconName == sym ? Color.accentColor : .primary)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.vertical, 4)
                     }
                 }
             }
@@ -1519,46 +1581,79 @@ struct EditCategorySheet: View {
     @State private var isPersistent: Bool = true
 
     @State private var iconName: String = "eurosign.circle"
+    @State private var iconCategoryIndex: Int = 0
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Kategorie bearbeiten") {
                     TextField("Name", text: $name)
-                    // same 2x5 category preset grid
+                    // Farb-Presets in einer horizontalen Reihe
                     let categoryPresets: [String] = [
                         "#FF9AA2", "#FFB482", "#FFE29A", "#C9F7A6", "#73C7AD",
                         "#88E0D0", "#A8D1FF", "#D7B2FF", "#D8C2A6", "#FFFFFF"
                     ]
-
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
-                        ForEach(categoryPresets, id: \.self) { hex in
-                            let c = colorFromHex(hex)
-                            Button {
-                                color = c
-                            } label: {
-                                ZStack {
-                                    Circle()
-                                        .fill(c)
-                                        .frame(height: 36)
-                                        .overlay(Circle().stroke(Color.primary.opacity(0.06)))
-                                    if normalizedHex(hexFromColor(color)) == normalizedHex(hex) {
-                                        Image(systemName: "checkmark")
-                                            .font(.system(size: 12, weight: .bold))
-                                            .tint(.accentColor)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 4) {
+                            ForEach(categoryPresets, id: \.self) { hex in
+                                let c = colorFromHex(hex)
+                                Button {
+                                    color = c
+                                } label: {
+                                    ZStack {
+                                        Circle()
+                                            .fill(c)
+                                            .frame(width: 36, height: 36)
+                                            .overlay(Circle().stroke(Color.primary.opacity(0.06)))
+                                        if normalizedHex(hexFromColor(color)) == normalizedHex(hex) {
+                                            Image(systemName: "checkmark")
+                                                .font(.system(size: 12, weight: .bold))
+                                                .foregroundStyle(.white)
+                                        }
                                     }
                                 }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
+                        .padding(.vertical, 4)
                     }
                     Toggle("Persistent", isOn: $isPersistent)
-                    TextField("Icon (SF Symbol)", text: $iconName)
-                    HStack(spacing: 8) {
-                        Text("Vorschau").foregroundStyle(.secondary)
-                        Spacer()
-                        Image(systemName: iconName.isEmpty ? "eurosign.circle" : iconName)
-                            .tint(color)
+
+                    // Icon-Kategorien und Auswahl
+                    let iconCategories: [(title: String, icons: [String])] = [
+                        ("Essen", ["fork.knife", "cart", "takeoutbag.and.cup.and.straw", "cup.and.saucer", "wineglass", "birthday.cake", "leaf", "carrot", "fish", "basket", "bag", "takeoutbag", "cup.and.saucer.fill", "fork.knife.circle", "takeoutbag.and.cup.and.straw.fill"]),
+                        ("Transport", ["car", "car.fill", "tram", "bicycle", "bus", "ferry", "airplane", "fuelpump", "scooter", "sailboat", "parkingsign", "bolt.car", "steeringwheel", "car.2", "car.rear"]),
+                        ("Shopping", ["bag", "bag.fill", "cart", "cart.fill", "creditcard", "banknote", "gift", "tag", "tag.fill", "shippingbox", "barcode", "scissors", "basket", "tshirt", "purchased.circle"]),
+                        ("Wohnen", ["house", "house.fill", "lightbulb", "wrench.and.screwdriver", "bed.double", "sofa", "sink", "washer", "flame", "bolt", "water.waves", "paintbrush", "hammer", "lock", "leaf.arrow.triangle.circlepath"]),
+                        ("Freizeit", ["gamecontroller", "film", "ticket", "music.note", "guitars", "books.vertical", "theatermasks", "soccerball", "tennis.racket", "camera", "photo", "headphones", "puzzlepiece", "dice", "balloon"]),
+                        ("Gesundheit", ["cross.case", "stethoscope", "pills", "bandage", "heart", "heart.text.square", "figure.walk", "figure.run", "bolt.heart", "lungs", "bed.double.circle", "brain.head.profile", "medal", "drop", "eye"])
+                    ]
+
+                    Picker("Kategorie", selection: $iconCategoryIndex) {
+                        ForEach(iconCategories.indices, id: \.self) { idx in
+                            Text(iconCategories[idx].title).tag(idx)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    // Iconauswahl (scrollbar wie Farben)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(iconCategories[iconCategoryIndex].icons, id: \.self) { sym in
+                                Button { iconName = sym } label: {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .fill(Color.secondary.opacity(0.12))
+                                            .frame(width: 44, height: 44)
+                                        Image(systemName: sym)
+                                            .font(.system(size: 18, weight: .semibold))
+                                            .foregroundStyle(iconName == sym ? Color.accentColor : .primary)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.vertical, 4)
                     }
                 }
             }
@@ -1842,7 +1937,8 @@ struct BottomComposeView: View {
                             Button { editingCategory = category } label: { Label("Bearbeiten", systemImage: "pencil") }.tint(.blue)
                         }
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            Button(role: .destructive) { deleteCategory = category; showDeleteConfirm = true } label: { Label("Löschen", systemImage: "trash") }
+                            Button(role: .destructive) { deleteCategory = category; showDeleteConfirm = true } label: { Label("", systemImage: "trash") }
+                                .tint(.red)
                         }
                     }
                 }
@@ -1932,15 +2028,7 @@ struct BottomComposeView: View {
     }
     
     private func monthYearLabel() -> String {
-        var comps = DateComponents()
-        comps.year = selectedYear
-        comps.month = selectedMonthIndex + 1
-        comps.day = 1
-        let date = Calendar.current.date(from: comps) ?? Date()
-        let df = DateFormatter()
-        df.locale = Locale(identifier: "de_DE")
-        df.dateFormat = "LLLL yyyy"
-        return df.string(from: date).capitalized
+        return "\(monthName(index: selectedMonthIndex).capitalized) \(selectedYear)"
     }
     
     @ToolbarContentBuilder
@@ -1951,10 +2039,11 @@ struct BottomComposeView: View {
         ToolbarSpacer(placement: .bottomBar)
         ToolbarItem(placement: .bottomBar){
             Menu {
+                let months = deMonthSymbols
                 let range = yearRange()
                 if range.count == 1, let year = range.first {
-                    ForEach(0..<(DateFormatter().monthSymbols?.count ?? 12), id: \.self) { idx in
-                        let name = DateFormatter().monthSymbols?[idx] ?? ""
+                    ForEach(0..<months.count, id: \.self) { idx in
+                        let name = months[idx]
                         Button(name) {
                             selectedYear = year
                             selectedMonthIndex = idx
@@ -1963,8 +2052,8 @@ struct BottomComposeView: View {
                 } else {
                     ForEach(range, id: \.self) { year in
                         Menu(String(year)) {
-                            ForEach(0..<(DateFormatter().monthSymbols?.count ?? 12), id: \.self) { idx in
-                                let name = DateFormatter().monthSymbols?[idx] ?? ""
+                            ForEach(0..<months.count, id: \.self) { idx in
+                                let name = months[idx]
                                 Button(name) {
                                     selectedYear = year
                                     selectedMonthIndex = idx
@@ -2046,7 +2135,8 @@ struct CategoryDetailView: View {
                         Button { editingEntry = entry } label: { Label("Bearbeiten", systemImage: "pencil") }.tint(.blue)
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                        Button(role: .destructive) { deleteEntry = entry; showDeleteConfirm = true } label: { Label("Löschen", systemImage: "trash") }
+                        Button(role: .destructive) { deleteEntry = entry; showDeleteConfirm = true } label: { Label("", systemImage: "trash") }
+                            .tint(.red)
                     }
                 }
             }
@@ -2130,7 +2220,7 @@ struct AddExpenseSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Ausgabe") {
+                Section("") {
                     TextField("Titel", text: $title)
                     TextField("Betrag", text: $amountString).keyboardType(.numbersAndPunctuation)
                     DatePicker("Datum", selection: $date, displayedComponents: .date)
@@ -2189,8 +2279,6 @@ struct AddExpenseSheet: View {
 struct SettingsView: View {
     @Binding var currencyCode: String
     @Binding var defaultCategoryIcon: String
-    @Binding var appFont: String
-    @Binding var appFontBold: Bool
     @Binding var appGradientLight1Hex: String
     @Binding var appGradientLight2Hex: String
     @Binding var appGradientLight3Hex: String
@@ -2215,18 +2303,6 @@ struct SettingsView: View {
                             Text(code).tag(code)
                         }
                     }
-                }
-
-                Section("Schrift & Farben") {
-                    Picker("Schriftart", selection: $appFont) {
-                        ForEach(["System","SF Pro","Avenir","Georgia","Menlo"], id: \.self) { f in
-                            Text(f).tag(f)
-                        }
-                    }
-
-                    Toggle("Schrift fett", isOn: $appFontBold)
-
-                    // Akzentfarbe wird automatisch vom gewählten Hintergrund-Preset abgeleitet; separate Auswahl entfernt.
                 }
 
                 Section("Hintergrund-Gradient") {
@@ -2286,20 +2362,6 @@ struct SettingsView: View {
                             }
                             .buttonStyle(.plain)
                         }
-                    }
-
-                    // gradient direction selection removed (fixed default used)
-
-                    // preview removed per request
-                }
-
-                Section("Standard-Icon für neue Kategorien") {
-                    TextField("SF Symbol", text: $defaultCategoryIcon)
-                    HStack {
-                        Text("Vorschau").foregroundStyle(.secondary)
-                        Spacer()
-                        Image(systemName: defaultCategoryIcon.isEmpty ? "eurosign.circle" : defaultCategoryIcon)
-                            .foregroundStyle(Color.accentColor)
                     }
                 }
             }
@@ -2398,7 +2460,7 @@ private struct MonthlyStackedBarsView: View {
     }
 
     private func monthShortName(_ month: Int) -> String {
-        let df = DateFormatter(); df.locale = Locale(identifier: "de_DE"); return df.shortMonthSymbols[month].capitalized
+        return deShortMonthSymbols[month].capitalized
     }
 }
 
@@ -2433,9 +2495,7 @@ private struct CategoriesDonutView: View {
     }
 
     private func label() -> String {
-        var comps = DateComponents(); comps.year = year; comps.month = monthIndex + 1; comps.day = 1
-        let date = Calendar.current.date(from: comps) ?? Date()
-        let df = DateFormatter(); df.locale = Locale(identifier: "de_DE"); df.dateFormat = "LLLL yyyy"; return df.string(from: date).capitalized
+        return "\(monthName(index: monthIndex).capitalized) \(year)"
     }
 }
 
@@ -2486,9 +2546,7 @@ struct MonthlyCumulativeLineView: View {
     }
 
     private func monthShortName(_ monthIndex: Int) -> String {
-        let df = DateFormatter()
-        df.locale = Locale(identifier: "de_DE")
-        return df.shortMonthSymbols[monthIndex].capitalized
+        return deShortMonthSymbols[monthIndex].capitalized
     }
 }
 
@@ -2523,9 +2581,7 @@ private struct TopCategoriesBarView: View {
     }
 
     private func label() -> String {
-        var comps = DateComponents(); comps.year = year; comps.month = monthIndex + 1; comps.day = 1
-        let date = Calendar.current.date(from: comps) ?? Date()
-        let df = DateFormatter(); df.locale = Locale(identifier: "de_DE"); df.dateFormat = "LLLL yyyy"; return df.string(from: date).capitalized
+        return "\(monthName(index: monthIndex).capitalized) \(year)"
     }
 }
 
@@ -2556,3 +2612,4 @@ private extension View {
             .foregroundStyle(.tint)
     }
 }
+
